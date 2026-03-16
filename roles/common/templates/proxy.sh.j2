@@ -1,0 +1,7 @@
+# Ansible managed proxy settings
+{% if proxy_env is defined %}
+{% for key, value in proxy_env.items() %}
+export {{ key }}="{{ value }}"
+export {{ key | upper }}="{{ value }}"
+{% endfor %}
+{% endif %}

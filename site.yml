@@ -1,0 +1,9 @@
+---
+- name: サーバー初期構築とDocker導入
+  hosts: containers
+  become: true
+
+  roles:
+    - network
+    - common
+    - docker

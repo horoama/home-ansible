@@ -1,0 +1,20 @@
+---
+# Network configuration
+network_interfaces:
+  - name: ens192
+    ip: 192.168.10.10/24
+    gw: 192.168.10.1
+    dns: "8.8.8.8 8.8.4.4"
+  - name: ens224
+    ip: 10.0.0.10/24
+
+# Proxy configuration
+proxy_env:
+  http_proxy: "http://proxy.example.com:8080"
+  https_proxy: "http://proxy.example.com:8080"
+  no_proxy: "localhost,127.0.0.1,192.168.10.0/24,10.0.0.0/24"
+
+# Bastion ACL
+bastion_ips:
+  - "192.168.1.100"
+  - "192.168.1.101"

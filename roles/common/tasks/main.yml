@@ -1,0 +1,57 @@
+---
+- name: 必要なパッケージのインストール
+  ansible.builtin.dnf:
+    name:
+      - vim-enhanced
+      - zsh
+      - tmux
+      - git
+      - net-tools
+      - bind-utils
+      - firewalld
+    state: present
+
+- name: Zshをデフォルトシェルに設定
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    shell: /bin/zsh
+  when: ansible_user is defined
+
+- name: システム全体のProxy環境変数設定
+  ansible.builtin.template:
+    src: proxy.sh.j2
+    dest: /etc/profile.d/proxy.sh
+    mode: '0644'
+  when: proxy_env is defined and proxy_env.http_proxy is defined
+
+- name: DNFのProxy設定
+  ansible.builtin.lineinfile:
+    path: /etc/dnf/dnf.conf
+    regexp: '^proxy='
+    line: "proxy={{ proxy_env.http_proxy }}"
+    state: present
+  when: proxy_env is defined and proxy_env.http_proxy is defined
+
+- name: Firewalldサービスの起動と有効化
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: デフォルトのSSH許可ルールの削除
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    state: disabled
+    immediate: true
+  notify: Reload firewalld
+
+- name: 踏み台IPからのSSH接続許可
+  ansible.posix.firewalld:
+    rich_rule: 'rule family="ipv4" source address="{{ item }}" service name="ssh" accept'
+    permanent: true
+    state: enabled
+    immediate: true
+  loop: "{{ bastion_ips }}"
+  when: bastion_ips is defined
+  notify: Reload firewalld

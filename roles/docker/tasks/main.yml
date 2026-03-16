@@ -1,0 +1,44 @@
+---
+- name: 必要なパッケージのインストール (yum-utils)
+  ansible.builtin.dnf:
+    name: yum-utils
+    state: present
+
+- name: Docker CEリポジトリの追加
+  ansible.builtin.command:
+    cmd: yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+  args:
+    creates: /etc/yum.repos.d/docker-ce.repo
+
+- name: Docker関連パッケージのインストール
+  ansible.builtin.dnf:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-buildx-plugin
+      - docker-compose-plugin
+    state: present
+
+- name: Dockerデーモン用Proxy設定ディレクトリの作成
+  ansible.builtin.file:
+    path: /etc/systemd/system/docker.service.d
+    state: directory
+    mode: '0755'
+  when: proxy_env is defined
+
+- name: Dockerデーモン用Proxy設定の作成
+  ansible.builtin.template:
+    src: http-proxy.conf.j2
+    dest: /etc/systemd/system/docker.service.d/http-proxy.conf
+    mode: '0644'
+  when: proxy_env is defined
+  notify:
+    - Systemdデーモンのリロード
+    - Dockerの再起動
+
+- name: Dockerサービスの起動と有効化
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: true
