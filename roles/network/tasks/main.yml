@@ -1,0 +1,27 @@
+---
+- name: 必要なパッケージのインストール (nmcli用)
+  ansible.builtin.dnf:
+    name: NetworkManager
+    state: present
+
+- name: NetworkManagerサービスの起動と有効化
+  ansible.builtin.systemd:
+    name: NetworkManager
+    state: started
+    enabled: true
+
+- name: ネットワークインターフェースの設定
+  community.general.nmcli:
+    conn_name: "{{ item.name }}"
+    ifname: "{{ item.name }}"
+    type: ethernet
+    ip4: "{{ item.ip }}"
+    gw4: "{{ item.gw | default(omit) }}"
+    dns4: "{{ item.dns | default(omit) }}"
+    state: present
+    method4: manual
+    autoconnect: true
+  loop: "{{ network_interfaces }}"
+  when: network_interfaces is defined
+  notify:
+    - ネットワーク接続の再起動

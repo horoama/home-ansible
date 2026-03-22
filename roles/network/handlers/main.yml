@@ -1,0 +1,7 @@
+---
+- name: ネットワーク接続の再起動
+  ansible.builtin.command:
+    cmd: "nmcli con up {{ item.name }}"
+  loop: "{{ network_interfaces }}"
+  when: network_interfaces is defined
+  changed_when: true

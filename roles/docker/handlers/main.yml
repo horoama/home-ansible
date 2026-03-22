@@ -1,0 +1,9 @@
+---
+- name: Systemdデーモンのリロード
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Dockerの再起動
+  ansible.builtin.systemd:
+    name: docker
+    state: restarted

@@ -1,0 +1,10 @@
+---
+- name: サーバー初期構築とDocker導入
+  hosts: containers
+  become: true
+  environment: "{{ proxy_env | default({}) }}"
+
+  roles:
+    - network
+    - common
+    - docker
