@@ -1,14 +1,9 @@
 ---
-- name: 必要なパッケージのインストール (yum-utils)
-  ansible.builtin.dnf:
-    name: yum-utils
-    state: present
-
 - name: Docker CEリポジトリの追加
-  ansible.builtin.command:
-    cmd: yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
-  args:
-    creates: /etc/yum.repos.d/docker-ce.repo
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/centos/docker-ce.repo
+    dest: /etc/yum.repos.d/docker-ce.repo
+    mode: '0644'
 
 - name: Docker関連パッケージのインストール
   ansible.builtin.dnf:

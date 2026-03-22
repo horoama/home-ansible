@@ -38,14 +38,6 @@
     state: started
     enabled: true
 
-- name: デフォルトのSSH許可ルールの削除
-  ansible.posix.firewalld:
-    service: ssh
-    permanent: true
-    state: disabled
-    immediate: true
-  notify: Reload firewalld
-
 - name: 踏み台IPからのSSH接続許可
   ansible.posix.firewalld:
     rich_rule: 'rule family="ipv4" source address="{{ item }}" service name="ssh" accept'
@@ -54,4 +46,12 @@
     immediate: true
   loop: "{{ bastion_ips }}"
   when: bastion_ips is defined
+  notify: Reload firewalld
+
+- name: デフォルトのSSH許可ルールの削除
+  ansible.posix.firewalld:
+    service: ssh
+    permanent: true
+    state: disabled
+    immediate: true
   notify: Reload firewalld
